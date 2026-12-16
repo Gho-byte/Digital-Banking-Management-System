@@ -1,0 +1,22 @@
+[project]
+name = "digital-banking-management-system"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20.1",
+    "dotenv>=0.9.9",
+    "fastapi[standard]>=0.168.1",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "psycopg>=3.3.10",
+    "sqlalchemy>=2.1.10",
+]
+
+[project.scripts]
+digital-banking-management-system = "digital_banking_management_system:main"
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"

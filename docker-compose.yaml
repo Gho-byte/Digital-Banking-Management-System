@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:15.20-alpine3.24
+    container_name: dbm_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: DBMS
+      POSTGRES_USER: mohamed
+      POSTGRES_PASSWORD: moha_med
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
