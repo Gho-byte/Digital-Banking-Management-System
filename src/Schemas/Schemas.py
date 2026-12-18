@@ -1,7 +1,7 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
+from datetime import datetime
 from typing import List
-import sys; sys.path.append('../Models')
-import Models
+from Models import Models
 
 class RoleCreate(BaseModel):
     name: str
@@ -12,23 +12,31 @@ class RoleUpdate(BaseModel):
 class RoleResponse(BaseModel):
     name: str
 
+    model_config = ConfigDict(from_attributes=True)
+
 class UserCreate(BaseModel):
     first_name: str
     last_name: str
-    password: str
+    password: str = Field(min_length=8)
     email: str
-    role_id: int | None
+    # role_id: int | None
 
 class UserUpdate(BaseModel):
     first_name: str | None = None
     last_name: str | None = None
-    password: str | None = None
+    password: str | None = Field(min_length=8, default=None)
     # email: str | None = None
 
 class UserResponse(BaseModel):
     first_name: str
     last_name: str
     email: str
+
+    model_config = ConfigDict(from_attributes=True)    
+
+class User(UserCreate):
+    id: int | None = None
+    role_id: int | None = None
 
 class TransactionUser(BaseModel):
     first_name: str
@@ -45,7 +53,9 @@ class AssignmentUpdate(BaseModel):
 class AssignmentResponse(BaseModel):
     client: TransactionUser
     manager: TransactionUser
-    assigned_at: DateTime
+    assigned_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
 
 class AccountCreate(BaseModel):
     owner_id: int
@@ -61,6 +71,8 @@ class AccountResponse(BaseModel):
     solde: int = Field(ge=0)
     type: Models.AccountType
 
+    model_config = ConfigDict(from_attributes=True)
+
 class TransactionAccount(BaseModel):
     owner: TransactionUser
     account_number: str
@@ -69,6 +81,7 @@ class TransactionCreate(BaseModel):
     type: Models.TransactionType
     amount: int = Field(gt=0)
     reason: str | None
+    account_id: int = Field(gt=0)
 
 class TransactionUpdate(BaseModel):
     type: Models.TransactionType | None = None
@@ -79,6 +92,8 @@ class TransactionResponse(BaseModel):
     type: Models.TransactionType
     amount: int = Field(gt=0)
     reason: str | None
+
+    model_config = ConfigDict(from_attributes=True)
 
 class WithdrawalCreate(BaseModel):
     transaction_id: int
@@ -92,6 +107,8 @@ class WithdrawalResponse(BaseModel):
     transaction: TransactionResponse
     account: TransactionAccount
 
+    model_config = ConfigDict(from_attributes=True)
+
 class DepositCreate(BaseModel):
     transaction_id: int
     account_id: int
@@ -103,6 +120,8 @@ class DepositUpdate(BaseModel):
 class DipositResponse(BaseModel):
     transaction: TransactionResponse
     account: TransactionAccount
+
+    model_config = ConfigDict(from_attributes=True)
 
 class TransferCreate(BaseModel):
     transaction_id: int
@@ -118,3 +137,5 @@ class TransferResponse(BaseModel):
     transaction: TransactionResponse
     stc_account: TransactionAccount
     dst_account: TransactionAccount
+
+    model_config = ConfigDict(from_attributes=True)
