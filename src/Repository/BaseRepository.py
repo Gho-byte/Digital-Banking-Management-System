@@ -34,7 +34,6 @@ class BaseRepository(BaseRepositoryInterface[Base], Generic[Base]):
     def __init__(self, model: type[Base], db: Session):
         self.db = db
         self.model = model
-        self.type = type(self.model)
 
     def create(self, instance: Base) -> Base:
         self.db.add(instance)
@@ -47,7 +46,7 @@ class BaseRepository(BaseRepositoryInterface[Base], Generic[Base]):
         return list(self.db.scalars(stmt).all())
 
     def find(self, id: int, relations: list | None = None) -> Base | None:
-        stmt = select(self.type).where(self.type.id == id)
+        stmt = select(self.model).where(self.model.id == id)
 
         if relations:
             stmt = stmt.options(

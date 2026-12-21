@@ -21,7 +21,7 @@ class Database():
             self.session = sessionmaker(bind=self.engine)
             self.Base = declarative_base()
     
-    @contextmanager
+    # @contextmanager
     def get_db(self) -> Session:
         db = self.session()
         try:

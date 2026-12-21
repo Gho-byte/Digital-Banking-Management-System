@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, model_validator
 from datetime import datetime
 from typing import List
 from Models import Models
@@ -57,9 +57,12 @@ class AssignmentResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-class AccountCreate(BaseModel):
+class AccountInput(BaseModel):
     owner_id: int
     type: Models.AccountType
+
+class AccountCreate(AccountInput):
+    account_number: str = Field(min_length=32)
 
 class AccountUpdate(BaseModel):
     owner_id: int | None = None
@@ -67,8 +70,10 @@ class AccountUpdate(BaseModel):
     type: Models.AccountType | None = None
 
 class AccountResponse(BaseModel):
-    owner: TransactionUser
-    solde: int = Field(ge=0)
+    # owner: TransactionUser
+    id: int
+    account_number: str
+    solde: int
     type: Models.AccountType
 
     model_config = ConfigDict(from_attributes=True)
@@ -82,6 +87,14 @@ class TransactionCreate(BaseModel):
     amount: int = Field(gt=0)
     reason: str | None
     account_id: int = Field(gt=0)
+    dst_account_id: int | None = Field(gt=0, default=None)
+
+    @model_validator(mode='after')
+    def dst_account_id_val(self):
+        if self.type == Models.TransactionType.TRANSFER and self.dst_account_id is None:
+            raise ValueError('dst_account_id is required when transaction type is transfer')
+        return self
+
 
 class TransactionUpdate(BaseModel):
     type: Models.TransactionType | None = None
