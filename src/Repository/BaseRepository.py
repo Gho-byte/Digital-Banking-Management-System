@@ -55,6 +55,14 @@ class BaseRepository(BaseRepositoryInterface[Base], Generic[Base]):
 
         return self.db.scalars(stmt).first()
 
+    def findBy(self, column: str, value: str):
+
+        if not column in self.model.__table__.c:
+            raise ValueError(f'Invalid column {column}')
+
+        stmt = select(self.model).where(getattr(self.model, column) == value)
+        return self.db.scalars(stmt).first()
+
     def update( self, id: int, update_dto: Models.BaseModel) -> Base | None:
 
         instance = self.find(id)

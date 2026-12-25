@@ -14,12 +14,16 @@ class RoleResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-class UserCreate(BaseModel):
+class UserLogin(BaseModel):
+    email: str
+    password: str = Field(min_length=8)
+
+class UserRegister(UserLogin):
     first_name: str
     last_name: str
-    password: str = Field(min_length=8)
-    email: str
-    # role_id: int | None
+
+class UserCreate(UserRegister):
+    role_id: int
 
 class UserUpdate(BaseModel):
     first_name: str | None = None
@@ -28,15 +32,17 @@ class UserUpdate(BaseModel):
     # email: str | None = None
 
 class UserResponse(BaseModel):
+    id: int
     first_name: str
     last_name: str
     email: str
+    role_id: int
 
     model_config = ConfigDict(from_attributes=True)    
 
-class User(UserCreate):
-    id: int | None = None
-    role_id: int | None = None
+# class User(UserCreate):
+#     id: int | None = None
+#     role_id: int | None = None
 
 class TransactionUser(BaseModel):
     first_name: str
@@ -72,6 +78,7 @@ class AccountUpdate(BaseModel):
 class AccountResponse(BaseModel):
     # owner: TransactionUser
     id: int
+    owner_id: int
     account_number: str
     solde: int
     type: Models.AccountType
@@ -85,7 +92,7 @@ class TransactionAccount(BaseModel):
 class TransactionCreate(BaseModel):
     type: Models.TransactionType
     amount: int = Field(gt=0)
-    reason: str | None
+    reason: str | None = None
     account_id: int = Field(gt=0)
     dst_account_id: int | None = Field(gt=0, default=None)
 
@@ -102,6 +109,7 @@ class TransactionUpdate(BaseModel):
     reason: str | None = None
 
 class TransactionResponse(BaseModel):
+    id: int
     type: Models.TransactionType
     amount: int = Field(gt=0)
     reason: str | None
@@ -152,3 +160,15 @@ class TransferResponse(BaseModel):
     dst_account: TransactionAccount
 
     model_config = ConfigDict(from_attributes=True)
+
+class RefreshToken(BaseModel):
+    refresh_token: str = Field(min_length=5)
+
+class TokensResponse(RefreshToken):
+    access_token : str
+
+class AccessTokenResponse(BaseModel):
+    access_token: str
+
+class RegisterResponse(UserResponse, TokensResponse):
+    pass

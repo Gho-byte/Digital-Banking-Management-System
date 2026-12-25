@@ -1,11 +1,15 @@
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, CheckConstraint
-from sqlalchemy.orm import relationship
-from core.database import database
+from sqlalchemy.orm import relationship, declarative_base
 from sqlalchemy.sql import func
-Base = database.get_Base()
+Base = declarative_base()
 from enum import StrEnum
 
 # Enums
+class Roles(StrEnum):
+    USER = 'user'
+    ADMIN = 'admin'
+    MANAGER = 'manager'
+
 class UserStatus(StrEnum):
     ACTIVATED = 'activated'
     BLOCKED = 'blocked'
@@ -38,7 +42,7 @@ class Role(BaseModel):
     
     name = Column(String, nullable=False)
 
-    users = relationship('User', back_populates='role')
+    users = relationship('User', back_populates='role', cascade='all, delete-orphan')
 
 class User(BaseModel):
     __tablename__ = 'users'
@@ -91,9 +95,9 @@ class Transaction(BaseModel):
         CheckConstraint('amount > 0', name='check_transaction_amount_positive'),
     )
 
-    withdrawal = relationship('Withdrawal', back_populates='transaction')
-    diposit = relationship('Deposit', back_populates='transaction')
-    transfer = relationship('Transfer', back_populates='transaction')
+    withdrawal = relationship('Withdrawal', back_populates='transaction', cascade='all, delete-orphan')
+    diposit = relationship('Deposit', back_populates='transaction', cascade='all, delete-orphan')
+    transfer = relationship('Transfer', back_populates='transaction', cascade='all, delete-orphan')
 
 class Withdrawal(BaseModel):
     __tablename__ = 'withdrawals'

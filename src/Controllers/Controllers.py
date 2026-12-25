@@ -12,43 +12,76 @@ class BaseController:
         self.model = model
         self.create_schema = create_schema
 
-    def router(self):
-        router = APIRouter()
+    def router(self, *roles: Roles, isUserController: bool = False):
+        if not roles:
+            raise ValueError("At least one role must be specified")
 
-        @router.post('/')
-        def create(dto: self.create_schema, db = Depends(database.get_db)):
+        router = APIRouter()
+        permission = Permissions(*roles)
+
+        @router.post(
+            '/register' if isUserController else '/',
+            dependencies=[] if isUserController else [Depends(permission)]
+        )
+        def create(dto: self.create_schema, db=Depends(database.get_db)):
             try:
-                return self.service(self.model, db).create(dto, self.response_schema)
+                return self.service(self.model, db).create(
+                    dto, self.response_schema
+                )
+            except HTTPException:
+                raise
             except Exception as e:
                 raise HTTPException(status_code=500, detail=str(e))
 
-        @router.get('/')
-        def all(db = Depends(database.get_db)):
+        @router.get('/', dependencies=[Depends(permission)])
+        def all(db=Depends(database.get_db)):
             try:
                 return self.service(self.model, db).all(self.response_schema)
+            except HTTPException:
+                raise
             except Exception as e:
                 raise HTTPException(status_code=500, detail=str(e))
 
-        @router.get('/{id}')
-        def find(id: int, db = Depends(database.get_db)):
+        @router.get('/{id}', dependencies=[Depends(permission)])
+        def find(id: int, db=Depends(database.get_db)):
             try:
-                return self.service(self.model, db).find(id, self.response_schema)
+                return self.service(self.model, db).find(
+                    id, self.response_schema
+                )
+            except HTTPException:
+                raise
             except Exception as e:
                 raise HTTPException(status_code=500, detail=str(e))
 
-        @router.patch('/{id}')
-        def update(id: int, dto: self.update_schema, db = Depends(database.get_db)):
+        @router.patch('/{id}', dependencies=[Depends(permission)])
+        def update(id: int, dto: self.update_schema, db=Depends(database.get_db)):
             try:
-                return self.service(self.model, db).update(id, dto, self.response_schema)
+                return self.service(self.model, db).update(
+                    id, dto, self.response_schema
+                )
+            except HTTPException:
+                raise
             except Exception as e:
                 raise HTTPException(status_code=500, detail=str(e))
 
-        @router.delete('/{id}')
-        def delete(id: int, db = Depends(database.get_db)):
+        @router.delete('/{id}', dependencies=[Depends(permission)])
+        def delete(id: int, db=Depends(database.get_db)):
             try:
                 return self.service(self.model, db).delete(id)
+            except HTTPException:
+                raise
             except Exception as e:
                 raise HTTPException(status_code=500, detail=str(e))
+
+        if isUserController:
+
+            @router.post('/login')
+            def login(dto: UserLogin, db=Depends(database.get_db)):
+                return self.service(self.model, db).login(dto)
+
+            @router.post('/refresh_token')
+            def refresh_token(dto: RefreshToken, db=Depends(database.get_db)):
+                return self.service(self.model, db).refresh(dto)
 
         return router
 
@@ -77,9 +110,9 @@ class AccountController(BaseController):
 
 class UserController(BaseController):
     def __init__(self):
-        service = BaseService
+        service = UserService
         model = User
-        create_schema = UserCreate
+        create_schema = UserRegister
         update_schema = UserUpdate
         response_schema = UserResponse
 
